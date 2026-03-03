@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Math Module 11 Test</title>
+  <style>
+    :root {
+      --primary: #8e44ad; /* Purple for Module 11 */
+      --card-bg: #ffffff;
+      --text: #333;
+      --highlight: #fff700;
+    }
+
+    body { 
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif; 
+      background: linear-gradient(135deg, #8e44ad 0%, #3498db 100%);
+      color: var(--text);
+      margin: 0; 
+      padding: 0; 
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      background: var(--card-bg);
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      min-height: 50vh;
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 { text-align: center; color: var(--primary); letter-spacing: 1px; margin-top: 0; }
+
+    /* VISUAL CONTAINER */
+    .visual-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+      padding: 20px;
+      background: #f9f9f9; 
+      border-radius: 10px;
+      border: 2px dashed #ccc;
+      flex-wrap: wrap;
+    }
+
+    /* VERTICAL FRACTION STYLES */
+    .fraction {
+      display: inline-block;
+      vertical-align: middle;
+      text-align: center;
+      margin: 0 4px;
+      font-size: 1.1em;
+    }
+    .frac-top {
+      display: block;
+      border-bottom: 2px solid currentColor;
+      padding: 0 2px;
+      line-height: 1.2;
+    }
+    .frac-bottom {
+      display: block;
+      padding: 0 2px;
+      line-height: 1.2;
+    }
+
+    /* Questions & Options */
+    h2 { font-size: 1.5rem; margin-bottom: 1.5rem; color: #2c3e50; line-height: 2.5rem;}
+    
+    .question-header { display: flex; align-items: flex-start; gap: 10px; }
+    
+    .options-grid { display: grid; gap: 15px; }
+
+    button.answer-btn {
+      background: white;
+      color: var(--primary);
+      border: 3px solid #e0e0e0;
+      padding: 15px;
+      border-radius: 15px;
+      font-size: 1.3rem;
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+      box-shadow: 0 4px 0 #e0e0e0;
+      white-space: normal; 
+      word-wrap: break-word;
+      min-height: 70px;
+    }
+
+    button.answer-btn:hover:not(:disabled) { 
+      background: #f3e5f5; 
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #d7bde2;
+    }
+    
+    button.answer-btn.selected { 
+      background: #e1bee7; 
+      border-color: #4a148c; 
+      font-weight: bold; 
+      box-shadow: 0 4px 0 #4a148c;
+    }
+    
+    button.correct { background-color: #d4edda; border-color: #28a745; color: #155724; box-shadow: 0 4px 0 #28a745; }
+    button.incorrect { background-color: #f8d7da; border-color: #dc3545; color: #721c24; box-shadow: 0 4px 0 #dc3545; }
+
+    /* Controls */
+    .controls { margin-top: 30px; text-align: right; }
+    
+    button.action-btn {
+      background: var(--primary); color: white; border: none;
+      padding: 15px 30px; border-radius: 12px; font-size: 1.2rem; cursor: pointer;
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+      box-shadow: 0 4px 0 #6c3483;
+      transition: transform 0.1s;
+    }
+    button.action-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 #6c3483; }
+    button.action-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #6c3483; }
+    button.action-btn:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+    
+    /* Login Screen Styles */
+    .login-box {
+      display: flex; flex-direction: column; gap: 20px; max-width: 400px; margin: 0 auto;
+      background: #f8f9fa; padding: 30px; border-radius: 15px; border: 2px solid #e9ecef;
+    }
+    .input-group {
+      text-align: left;
+    }
+    .input-group label {
+      display: block; font-size: 1.1rem; margin-bottom: 5px; font-weight: bold; color: #555;
+    }
+    .login-input {
+      width: 100%; padding: 15px; font-size: 1.2rem; border: 3px solid #ccc; border-radius: 12px;
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif; box-sizing: border-box;
+    }
+    .login-input:focus {
+      outline: none; border-color: var(--primary);
+    }
+    .error-msg {
+      color: #dc3545; background: #f8d7da; padding: 10px; border-radius: 8px; 
+      text-align: center; font-weight: bold; display: none; margin-bottom: 15px;
+    }
+
+    /* Teacher Mode Styles */
+    #teacher-screen {
+      text-align: center;
+      background: #e2e6ea;
+      padding: 30px;
+      border-radius: 15px;
+      border: 2px dashed #6c757d;
+    }
+    .teacher-grid { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+    .teacher-btn { 
+      background: #28a745; color: white; padding: 20px 30px; border:none; 
+      border-radius:12px; cursor:pointer; font-size:1.2rem;
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+      box-shadow: 0 4px 0 #1e7e34;
+      transition: transform 0.1s;
+    }
+    .teacher-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 0 #1e7e34; }
+
+    /* Resume Button Style */
+    #resume-container {
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .resume-btn {
+      background: #ff851b; color: white; padding: 15px 30px; border:none; 
+      border-radius:15px; cursor:pointer; font-size:1.2rem;
+      font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
+      box-shadow: 0 5px 0 #cc6a15;
+      transition: transform 0.1s;
+      display: inline-block;
+    }
+    .resume-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #cc6a15; }
+
+    .speak-btn { background:none; border:2px solid #ccc; border-radius:50%; cursor:pointer; font-size:1.4rem; padding: 8px 12px; min-width: 45px; }
+    .speak-btn-mini { font-size: 1.2rem; cursor: pointer; padding-left: 10px; z-index: 5; }
+
+    .hidden { display: none !important; }
+    .feedback-box { margin-top: 20px; padding: 20px; border-radius: 12px; display: none; font-size: 1.1rem; border: 2px solid transparent; }
+    
+    /* Progress Bar */
+    .progress-bar { height: 12px; background: #e9ecef; border-radius: 6px; margin-bottom: 25px; overflow:hidden; }
+    .progress-fill { height: 100%; background: #28a745; width: 0%; transition: width 0.3s; }
+
+    /* Results Screen */
+    .results-row { display: flex; justify-content: center; align-items: baseline; gap: 15px; margin: 10px 0; }
+
+    #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
+
+    @media(max-width: 600px) {
+      .container { margin: 10px; padding: 1.5rem; }
+      h1 { font-size: 1.5rem; }
+      button.answer-btn { font-size: 1rem; padding: 12px; }
+      .results-row { flex-direction: column; align-items: center; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <h1>Math Module 11 Test</h1>
+    
+    <div id="start-screen">
+      <div id="resume-container" class="hidden">
+        <p style="margin-bottom: 10px; font-weight: bold; color: #555;">Welcome back! You have an unfinished test.</p>
+        <button class="resume-btn" onclick="app.resumeTest()">Resume Test ↩️</button>
+        <hr style="margin: 20px 0; opacity: 0.3;">
+      </div>
+
+      <div id="login-container" class="login-box">
+        <div class="error-msg" id="login-error"></div>
+        
+        <div class="input-group">
+          <label for="student-name">Student Name:</label>
+          <input type="text" id="student-name" class="login-input" placeholder="Enter your name">
+        </div>
+        
+        <div class="input-group">
+          <label for="test-code">Test Code:</label>
+          <input type="text" id="test-code" class="login-input" placeholder="Enter Test Code" onkeyup="if(event.key==='Enter') app.validateLogin()">
+        </div>
+
+        <button class="action-btn" onclick="app.validateLogin()">Start Test</button>
+      </div>
+
+      <div id="teacher-screen" class="hidden">
+        <h3 style="color:#2c3e50; margin-top:0;">👩‍🏫 Teacher Mode</h3>
+        <p style="font-size: 1.1rem;">Assign a test for: <span id="teacher-student-name" style="font-weight:bold; color:var(--primary); font-size:1.3rem;"></span></p>
+        
+        <div class="teacher-grid">
+          <button class="teacher-btn" onclick="app.startTest('A')">Assign Form A</button>
+          <button class="teacher-btn" onclick="app.startTest('B')">Assign Form B</button>
+          <button class="teacher-btn" onclick="app.startTest('C')">Assign Form C</button>
+        </div>
+        
+        <br>
+        <button class="action-btn" style="background:#6c757d; font-size:1rem; padding:10px 20px;" onclick="app.cancelTeacherMode()">Cancel</button>
+      </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div style="display:flex; justify-content:space-between; color:#666; font-size:1rem; margin-bottom:10px; font-weight:bold;">
+        <span id="progress-text"></span>
+        <span id="score-text"></span>
+      </div>
+
+      <div id="visual-container" class="visual-container hidden"></div>
+
+      <div class="question-header">
+        <h2 id="question-text"></h2>
+        <button class="speak-btn" onclick="app.speakCurrentQuestion()" aria-label="Read Question">🔊</button>
+      </div>
+
+      <div id="answers" class="options-grid"></div>
+      <div id="feedback" class="feedback-box"></div>
+
+      <div class="controls">
+        <button id="submit-btn" class="action-btn" onclick="app.submitAnswer()" disabled>Submit Answer</button>
+        <button id="next-btn" class="action-btn hidden" onclick="app.nextQuestion()">Next Question ➡️</button>
+      </div>
+    </div>
+
+    <div id="end-screen" class="hidden" style="text-align:center;">
+      <h2 id="end-title">Test Complete!</h2>
+      <p id="student-display-name" style="font-size: 1.5rem; color: #555; margin-bottom: 5px; font-weight:bold;"></p>
+      
+      <div class="results-row">
+        <p id="final-percent" style="font-size: 4rem; font-weight: bold; color:var(--primary); margin:0;">0%</p>
+        <p id="final-letter-grade" style="font-size: 4rem; font-weight: bold; margin:0;">F</p>
+      </div>
+      
+      <p id="final-score" style="font-size: 1.4rem; margin-top:0; color:#555;"></p>
+      <p id="final-msg" style="font-size: 1.5rem; margin-top:20px; font-weight:bold; color: #28a745;"></p>
+      <p id="saving-msg" style="font-size: 1.2rem; margin-top:10px; color: #8e44ad; font-style: italic;">Sending results to teacher...</p>
+      <br><br>
+      <button class="action-btn" onclick="app.restart()">Return to Menu</button>
+    </div>
+  </div>
+
+<script>
+/** * VISUAL GENERATORS (SVG) */
+
+function drawPie(parts, shaded, size = 150) {
+  const radius = size / 2;
+  const cx = radius;
+  const cy = radius;
+  let paths = "";
+  for (let i = 0; i < parts; i++) {
+    const startAngle = (i * 2 * Math.PI) / parts - Math.PI / 2;
+    const endAngle = ((i + 1) * 2 * Math.PI) / parts - Math.PI / 2;
+    const x1 = cx + radius * Math.cos(startAngle);
+    const y1 = cy + radius * Math.sin(startAngle);
+    const x2 = cx + radius * Math.cos(endAngle);
+    const y2 = cy + radius * Math.sin(endAngle);
+    const d = `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`;
+    const fill = i < shaded ? "#bbb" : "white";
+    paths += `<path d="${d}" fill="${fill}" stroke="black" stroke-width="2" />`;
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}</svg>`;
+}
+
+function drawBar(parts, shaded, vertical = false) {
+  const size = 160;
+  let rects = "";
+  const step = size / parts;
+  for (let i = 0; i < parts; i++) {
+    let x, y, w, h;
+    if (vertical) { x = i * step; y = 0; w = step; h = size; } 
+    else { x = 0; y = i * step; w = size; h = step; }
+    const fill = i < shaded ? "#bbb" : "white";
+    rects += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="black" stroke-width="2" />`;
+  }
+  return `<svg width="${vertical ? size : 200}" height="${vertical ? 100 : size}" viewBox="0 0 ${vertical ? size : 200} ${vertical ? 100 : size}">${rects}</svg>`;
+}
+
+function drawGrid(totalParts, shadedParts) {
+    const width = 160;
+    const height = 120;
+    const cols = totalParts / 2; 
+    const cellW = width / cols;
+    const cellH = height / 2;
+    let svg = "";
+    let count = 0;
+    for(let r=0; r<2; r++) {
+        for(let c=0; c<cols; c++) {
+            const fill = count < shadedParts ? "#bbb" : "white";
+            svg += `<rect x="${c*cellW}" y="${r*cellH}" width="${cellW}" height="${cellH}" fill="${fill}" stroke="black" stroke-width="2"/>`;
+            count++;
+        }
+    }
+    return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${svg}</svg>`;
+}
+
+/** FORMATTERS */
+function formatMathText(text) {
+  // Capture ? in addition to numbers
+  return text.replace(/([\d?]+)\/([\d?]+)/g, (match, n, d) => {
+    return `<span class="fraction"><span class="frac-top">${n}</span><span class="frac-bottom">${d}</span></span>`;
+  });
+}
+
+function convertToSpokenText(text) {
+  const nums = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
+  const ords = ["", "", "half", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth"];
+  
+  // Handle ? in speech as "blank"
+  return text.replace(/([\d?]+)\/([\d?]+)/g, (match, n, d) => {
+    let nText = (n === "?") ? "blank" : (nums[parseInt(n)] || n);
+    let den = parseInt(d);
+    let dText = ords[den] || den + "th";
+    
+    // Pluralization
+    if (den === 2 && n !== "1") dText = "halves";
+    else if (n !== "1") dText += "s";
+    
+    return `${nText} ${dText}`;
+  }).replace(/>/g, " is greater than ").replace(/</g, " is less than ").replace(/=/g, " is equal to ");
+}
+
+/** DATA SECTION - 14 QUESTIONS PER FORM */
+const tests = {
+  A: [
+    { /* Q1 */ q: "Sonya paints 3/6 of one board and 4/8 of a second board. Compare the fractions.", svg: `<div style="display:flex; gap:20px; flex-direction:column; align-items:center;"><div>${drawPie(6, 3)} <span>${formatMathText("3/6")}</span></div><div>${drawPie(8, 4)} <span>${formatMathText("4/8")}</span></div></div>`, options: ["3/6 > 4/8", "3/6 < 4/8", "3/6 = 4/8", "4/8 > 3/6"], answer: "3/6 = 4/8", explanation: "3 is half of 6. 4 is half of 8. Both fractions equal 1/2." },
+    { /* Q2 */ q: "Which fraction is equivalent to the fraction represented by the visual model?", svg: drawGrid(8, 6), options: ["3/4", "1/2", "3/8", "5/8"], answer: "3/4", explanation: "The model shows 6/8. Dividing numerator and denominator by 2 gives 3/4." },
+    { /* Q3 */ q: "Larre used a visual model to show 2/4 of an hour. Which equivalent fraction could he make by multiplying the numerator and denominator by 2?", options: ["4/8", "3/6", "4/6", "1/2"], answer: "4/8", explanation: "2 x 2 = 4 and 4 x 2 = 8. So, 2/4 = 4/8." },
+    { /* Q4 */ q: "Select the fraction that is GREATER than 1/3.", options: ["2/8", "3/5", "3/10", "4/12"], answer: "3/5", explanation: "1/3 is about 0.33. 3/5 is 0.60. (4/12 is equal to 1/3)." },
+    { /* Q5 */ q: "Compare the two fractions: 4/12 ___ 3/8.", options: [">", "<", "=", "+"], answer: "<", explanation: "4/12 simplifies to 1/3 (approx 0.33). 3/8 is 0.375. So 4/12 is less than 3/8." },
+    { /* Q6 */ q: "Compare the two fractions: 3/5 ___ 4/8.", options: [">", "<", "=", "+"], answer: ">", explanation: "4/8 is one half (0.5). 3/5 is 0.6. So 3/5 is greater." },
+    { /* Q7 */ q: "Compare: 1/2 ___ 2/3.", options: ["<", ">", "=", "-"], answer: "<", explanation: "1/2 = 3/6. 2/3 = 4/6. 3/6 is less than 4/6." },
+    { /* Q8 */ q: "Use division to generate an equivalent fraction for 5/10.", options: ["1/2", "2/5", "5/5", "10/5"], answer: "1/2", explanation: "Divide top and bottom by 5. 5÷5=1, 10÷5=2." },
+    { /* Q9 */ q: "Allie has 4/6 of a rectangular pizza. She cuts each piece in half. What equivalent fraction does she have now?", svg: drawBar(6, 4, true), options: ["8/12", "4/12", "8/6", "2/3"], answer: "8/12", explanation: "Multiply top and bottom by 2. 4/6 becomes 8/12." },
+    { /* Q10 */ q: "Karla writes a fraction equivalent to 3/5 by multiplying the numerator and denominator by 3. What fraction does she write?", options: ["9/15", "6/10", "9/5", "3/15"], answer: "9/15", explanation: "3 x 3 = 9 and 5 x 3 = 15." },
+    { /* Q11 */ q: "Uri has a circle with 1/5 shaded. He shades an equivalent fraction with three times as many parts. What is the new fraction?", svg: drawPie(5, 1), options: ["3/15", "1/15", "3/5", "5/15"], answer: "3/15", explanation: "Multiply numerator and denominator by 3. 1 x 3 = 3, 5 x 3 = 15." },
+    { /* Q12 */ q: "Order these fractions from GREATEST to LEAST: 1/2, 2/5, 3/10.", options: ["1/2, 2/5, 3/10", "3/10, 2/5, 1/2", "2/5, 1/2, 3/10", "1/2, 3/10, 2/5"], answer: "1/2, 2/5, 3/10", explanation: "1/2 (0.5) > 2/5 (0.4) > 3/10 (0.3)." },
+    { /* Q13 */ q: "Emily uses a visual model to show 1/4. She wants to show an equivalent fraction with a denominator of 12. What fraction does she make?", svg: drawBar(4, 1, false), options: ["3/12", "5/12", "6/12", "4/12"], answer: "3/12", explanation: "To get from 4 to 12, multiply by 3. 1 x 3 = 3. So, 3/12." },
+    { /* Q14 */ q: "Emily is still working with 1/4. She checks a list of fractions to see if they are equivalent to 1/4. Which of these fractions is NOT equivalent to 1/4?", options: ["5/10", "2/8", "3/12", "25/100"], answer: "5/10", explanation: "2/8 and 3/12 are equivalent to 1/4. 5/10 is equivalent to 1/2, so it is NOT equivalent to 1/4." }
+  ],
+  B: [
+    { /* Q1 */ q: "Kurt spends 3/4 of an hour counting birds. Sheri spends 5/8 of an hour. Compare the time.", svg: `<div style="display:flex; gap:20px;">${drawPie(4, 3)}${drawPie(8, 5)}</div>`, options: ["3/4 > 5/8", "3/4 < 5/8", "3/4 = 5/8", "5/8 > 3/4"], answer: "3/4 > 5/8", explanation: "3/4 is equal to 6/8. 6/8 is greater than 5/8." },
+    { /* Q2 */ q: "Which fraction is equivalent to the fraction represented by the visual model?", svg: drawPie(5, 4), options: ["8/10", "4/10", "8/5", "2/5"], answer: "8/10", explanation: "The model shows 4/5. Multiplying by 2 gives 8/10." },
+    { /* Q3 */ q: "Sara used a visual model to show 4/5 of a flower bed. Which equivalent fraction could she make by multiplying the numerator and denominator by 2?", options: ["8/10", "4/10", "8/5", "16/5"], answer: "8/10", explanation: "4 x 2 = 8 and 5 x 2 = 10." },
+    { /* Q4 */ q: "Which fractions are GREATER than 1/2?", options: ["3/5", "2/5", "3/8", "4/10"], answer: "3/5", explanation: "Half of 5 is 2.5. Since 3 is greater than 2.5, 3/5 is greater than 1/2." },
+    { /* Q5 */ q: "Compare the two fractions: 4/6 ___ 3/5.", options: [">", "<", "=", "/"], answer: ">", explanation: "4/6 = 20/30. 3/5 = 18/30. 20 is greater than 18." },
+    { /* Q6 */ q: "Compare the two fractions: 4/8 ___ 5/10.", options: ["=", ">", "<", "+"], answer: "=", explanation: "4/8 is one half. 5/10 is one half. They are equal." },
+    { /* Q7 */ q: "Compare: 1/2 ___ 2/3.", options: ["<", ">", "=", "+"], answer: "<", explanation: "1/2 = 3/6. 2/3 = 4/6. 3/6 is less than 4/6." },
+    { /* Q8 */ q: "Use division to generate an equivalent fraction for 6/10.", options: ["3/5", "2/5", "6/5", "1/2"], answer: "3/5", explanation: "Divide by 2. 6÷2=3, 10÷2=5." },
+    { /* Q9 */ q: "Martin has 5/6 of a cake. He cuts each piece in half. What fraction of the cake does he have?", svg: drawPie(6, 5), options: ["10/12", "5/12", "10/6", "5/3"], answer: "10/12", explanation: "Multiply both numerator and denominator by 2. 5/6 = 10/12." },
+    { /* Q10 */ q: "Diego writes a fraction equivalent to 1/4 by multiplying by 3. What fraction is it?", options: ["3/12", "1/12", "3/4", "4/12"], answer: "3/12", explanation: "1 x 3 = 3 and 4 x 3 = 12." },
+    { /* Q11 */ q: "Arlo has a rectangle shaded 3/6. He wants an equivalent fraction with 2 times as many parts. What is it?", svg: drawGrid(6, 3), options: ["6/12", "3/12", "6/6", "3/3"], answer: "6/12", explanation: "Multiply 3/6 by 2/2 to get 6/12." },
+    { /* Q12 */ q: "Order these fractions from GREATEST to LEAST: 4/5, 3/4, 7/10.", options: ["4/5, 3/4, 7/10", "7/10, 3/4, 4/5", "3/4, 4/5, 7/10", "4/5, 7/10, 3/4"], answer: "4/5, 3/4, 7/10", explanation: "4/5=0.80, 3/4=0.75, 7/10=0.70." },
+    { /* Q13 */ q: "Silvio uses a visual model to show 2/3. He wants to show an equivalent fraction with a denominator of 12. What fraction does he make?", options: ["8/12", "6/12", "4/12", "9/12"], answer: "8/12", explanation: "Multiply 2/3 by 4/4 to get 8/12." },
+    { /* Q14 */ q: "Silvio is still working with 2/3. He checks a list to see if other fractions are equivalent to 2/3. Which of these fractions is equivalent to 2/3?", options: ["4/6", "4/12", "3/5", "2/5"], answer: "4/6", explanation: "If you multiply 2/3 by 2/2 you get 4/6." }
+  ],
+  C: [
+    { q: "Which pair of fractions is equivalent?", svg: `<div style="display:flex; gap:20px;">${drawPie(4, 2)}${drawPie(8, 4)}</div>`, options: ["2/4 and 4/8", "2/4 and 3/8", "1/4 and 4/8", "3/4 and 5/8"], answer: "2/4 and 4/8", explanation: "Both represent exactly half of the circle." },
+    { q: "Generate an equivalent fraction for 3/4 using multiplication.", options: ["6/8", "4/5", "3/8", "9/10"], answer: "6/8", explanation: "Multiply top and bottom by 2: 3 x 2 = 6, 4 x 2 = 8." },
+    { q: "Which fraction is smaller: 2/5 or 2/3?", options: ["2/5", "2/3", "They are equal", "Cannot tell"], answer: "2/5", explanation: "If numerators are the same, the one with the larger denominator is smaller." },
+    { q: "Simplify the fraction 8/12 using division.", svg: drawGrid(12, 8), options: ["2/3", "3/4", "1/2", "4/5"], answer: "2/3", explanation: "Divide both numbers by 4. 8÷4=2, 12÷4=3." },
+    { q: "Find the equivalent fraction: 5/6 = ?/12", options: ["10", "12", "5", "6"], answer: "10", explanation: "Multiply both by 2. 5 x 2 = 10." },
+    { q: "Order from LEAST to GREATEST: 1/4, 1/2, 1/8", options: ["1/8, 1/4, 1/2", "1/2, 1/4, 1/8", "1/4, 1/8, 1/2", "1/8, 1/2, 1/4"], answer: "1/8, 1/4, 1/2", explanation: "1/8 is smallest. 1/2 is largest." },
+    { q: "Compare: 3/4 ___ 9/12", options: ["=", ">", "<", "+"], answer: "=", explanation: "If you multiply 3/4 by 3/3, you get 9/12." },
+    { q: "Which fraction is greater than 3/4?", options: ["4/5", "1/2", "2/3", "5/8"], answer: "4/5", explanation: "3/4 = 0.75. 4/5 = 0.80. 0.80 > 0.75." },
+    { q: "A fraction model shows 4 shaded parts out of 10. What is this in simplest form?", svg: drawBar(10, 4, false), options: ["2/5", "1/5", "4/5", "1/2"], answer: "2/5", explanation: "4/10 divide by 2 = 2/5." },
+    { q: "Which fraction is equivalent to 1?", options: ["8/8", "1/8", "8/1", "0/8"], answer: "8/8", explanation: "When numerator and denominator are the same, the fraction equals 1 whole." },
+    { q: "Find the equivalent fraction: 1/3 = ?/12", options: ["4", "3", "2", "6"], answer: "4", explanation: "To get from 3 to 12, multiply by 4. So, 1 x 4 = 4." },
+    { q: "Compare: 2/3 ___ 4/5", options: ["<", ">", "=", "+"], answer: "<", explanation: "Common denominator 15. 10/15 vs 12/15." },
+    { q: "A student represents the fraction 3/5 with a model. They want to show an equivalent fraction with a denominator of 10. What fraction do they show?", options: ["6/10", "3/10", "5/10", "8/10"], answer: "6/10", explanation: "Multiply 3/5 by 2/2 to get 6/10." },
+    { q: "The student is still working with 3/5. They check a list of fractions. Which of these is NOT equivalent to 3/5?", options: ["4/5", "6/10", "9/15", "60/100"], answer: "4/5", explanation: "6/10, 9/15, and 60/100 are all equivalent to 3/5. 4/5 is not." }
+  ]
+};
+
+/* TEST CODES CONFIGURATION */
+const TEST_CODES = {
+  "MATH11A": "A",
+  "MATH11B": "B",
+  "MATH11C": "C"
+};
+const TEACHER_CODE = "9377";
+
+const app = {
+  currentTest: [],
+  currentIndex: 0,
+  score: 0,
+  selectedAnswer: null,
+  currentForm: null,
+  studentName: "",
+
+  init: function() {
+    this.checkSavedProgress();
+  },
+
+  checkSavedProgress: function() {
+    const saved = localStorage.getItem('mathModule11Test');
+    const resumeContainer = document.getElementById('resume-container');
+    if(saved) {
+      resumeContainer.classList.remove('hidden');
+    } else {
+      resumeContainer.classList.add('hidden');
+    }
+  },
+
+  resumeTest: function() {
+    const saved = localStorage.getItem('mathModule11Test');
+    if(!saved) return;
+    
+    const data = JSON.parse(saved);
+    this.currentTest = data.currentTest;
+    this.currentIndex = data.currentIndex;
+    this.score = data.score;
+    this.currentForm = data.currentForm;
+    this.studentName = data.studentName || "Student";
+
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("end-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+    this.showQuestion();
+    stopConfetti();
+  },
+
+  validateLogin: function() {
+    const nameInput = document.getElementById("student-name").value.trim();
+    const codeInput = document.getElementById("test-code").value.trim().toUpperCase();
+    const errorMsg = document.getElementById("login-error");
+    const loginBox = document.getElementById("login-container");
+    const teacherBox = document.getElementById("teacher-screen");
+
+    if (nameInput === "") {
+      errorMsg.innerText = "Please enter your name!";
+      errorMsg.style.display = "block";
+      return;
+    }
+
+    if (codeInput === TEACHER_CODE) {
+      this.studentName = nameInput;
+      document.getElementById("teacher-student-name").innerText = nameInput;
+      loginBox.classList.add("hidden");
+      teacherBox.classList.remove("hidden");
+      errorMsg.style.display = "none";
+      return;
+    }
+
+    if (TEST_CODES[codeInput]) {
+      this.studentName = nameInput;
+      this.startTest(TEST_CODES[codeInput]);
+    } else {
+      errorMsg.innerText = "Invalid Code. Try MATH11A, MATH11B, or MATH11C.";
+      errorMsg.style.display = "block";
+    }
+  },
+
+  cancelTeacherMode: function() {
+    document.getElementById("teacher-screen").classList.add("hidden");
+    document.getElementById("login-container").classList.remove("hidden");
+  },
+  
+  startTest: function(form) {
+    if(!tests[form]) return;
+    
+    // Clear old saves when starting new
+    localStorage.removeItem('mathModule11Test');
+    this.checkSavedProgress();
+
+    this.currentForm = form;
+    this.currentTest = JSON.parse(JSON.stringify(tests[form]));
+    
+    // Randomize Questions & Answers
+    this.currentTest.sort(() => Math.random() - 0.5);
+    this.currentTest.forEach(q => q.options.sort(() => Math.random() - 0.5));
+    
+    this.currentIndex = 0;
+    this.score = 0;
+    
+    this.saveProgress(); // Initial Save
+
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("end-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+    this.showQuestion();
+    stopConfetti();
+  },
+
+  saveProgress: function() {
+    const data = {
+      currentTest: this.currentTest,
+      currentIndex: this.currentIndex,
+      score: this.score,
+      currentForm: this.currentForm,
+      studentName: this.studentName
+    };
+    localStorage.setItem('mathModule11Test', JSON.stringify(data));
+  },
+
+  showQuestion: function() {
+    window.speechSynthesis.cancel(); 
+    this.selectedAnswer = null;
+    const qObj = this.currentTest[this.currentIndex];
+    const total = this.currentTest.length;
+
+    document.getElementById("progress-text").innerText = `Question ${this.currentIndex + 1} of ${total}`;
+    document.getElementById("score-text").innerText = `Score: ${this.score}`;
+    document.getElementById("progress-fill").style.width = `${(this.currentIndex / total) * 100}%`;
+    
+    // Use innerHTML to render vertical fractions
+    document.getElementById("question-text").innerHTML = formatMathText(qObj.q);
+
+    // SVG Rendering
+    const visualContainer = document.getElementById("visual-container");
+    visualContainer.innerHTML = "";
+    if (qObj.svg) {
+      visualContainer.classList.remove("hidden");
+      visualContainer.innerHTML = qObj.svg;
+    } else {
+      visualContainer.classList.add("hidden");
+    }
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("submit-btn").disabled = true;
+    document.getElementById("submit-btn").classList.remove("hidden");
+    document.getElementById("next-btn").classList.add("hidden");
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+    
+    qObj.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "answer-btn";
+      
+      const textSpan = document.createElement("span");
+      // Format the option text with vertical fractions
+      textSpan.innerHTML = formatMathText(opt);
+      textSpan.style.flex = "1";
+      
+      const speaker = document.createElement("span");
+      speaker.className = "speak-btn-mini";
+      speaker.innerText = "🔊";
+      speaker.onclick = (e) => {
+        e.stopPropagation();
+        app.speakText(opt); // Speak the option safely
+      };
+
+      btn.appendChild(textSpan);
+      btn.appendChild(speaker);
+
+      btn.onclick = (e) => {
+        if(e.target.classList.contains('speak-btn-mini')) return;
+        this.selectAnswer(opt, btn);
+      };
+      answersDiv.appendChild(btn);
+    });
+  },
+
+  selectAnswer: function(answer, btn) {
+    this.selectedAnswer = answer;
+    document.querySelectorAll(".answer-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    document.getElementById("submit-btn").disabled = false;
+  },
+
+  submitAnswer: function() {
+    window.speechSynthesis.cancel();
+    const qObj = this.currentTest[this.currentIndex];
+    const btns = document.querySelectorAll(".answer-btn");
+    const fb = document.getElementById("feedback");
+    
+    btns.forEach(b => b.disabled = true);
+    document.getElementById("submit-btn").classList.add("hidden");
+    document.getElementById("next-btn").classList.remove("hidden");
+    document.getElementById("next-btn").focus();
+
+    let isCorrect = (this.selectedAnswer === qObj.answer);
+    
+    if (isCorrect) {
+      this.score++;
+      fb.style.backgroundColor = "#d4edda";
+      fb.style.color = "#155724";
+      fb.style.borderColor = "#c3e6cb";
+      fb.innerHTML = `<strong>✅ Correct!</strong><br>${formatMathText(qObj.explanation)}`;
+      Array.from(btns).find(b => b.classList.contains("selected")).classList.add("correct");
+    } else {
+      fb.style.backgroundColor = "#f8d7da";
+      fb.style.color = "#721c24";
+      fb.style.borderColor = "#f5c6cb";
+      fb.innerHTML = `<strong>❌ Incorrect.</strong><br>Correct: ${formatMathText(qObj.answer)}<br>${formatMathText(qObj.explanation)}`;
+      Array.from(btns).find(b => b.classList.contains("selected")).classList.add("incorrect");
+    }
+    fb.style.display = "block";
+  },
+
+  nextQuestion: function() {
+    window.speechSynthesis.cancel();
+    this.currentIndex++;
+    
+    // Save progress after moving to next question (or finishing)
+    if (this.currentIndex < this.currentTest.length) {
+      this.saveProgress(); 
+      this.showQuestion();
+    } else {
+      this.endTest();
+    }
+  },
+
+  endTest: function() {
+    // Clear save on completion
+    localStorage.removeItem('mathModule11Test');
+    this.checkSavedProgress();
+
+    document.getElementById("quiz-screen").classList.add("hidden");
+    document.getElementById("end-screen").classList.remove("hidden");
+    
+    const percent = Math.round((this.score / this.currentTest.length) * 100);
+    
+    // Determine Letter Grade
+    let letter = "F";
+    let color = "#dc3545"; // Red
+    if (percent >= 90) { letter = "A"; color = "#28a745"; } // Green
+    else if (percent >= 80) { letter = "B"; color = "#0074d9"; } // Blue
+    else if (percent >= 70) { letter = "C"; color = "#fd7e14"; } // Orange
+    else if (percent >= 60) { letter = "D"; color = "#ffc107"; } // Yellow
+
+    // DOM Updates
+    document.getElementById("student-display-name").innerText = `Name: ${this.studentName}`;
+    document.getElementById("final-percent").innerText = `${percent}%`;
+    
+    const letterElem = document.getElementById("final-letter-grade");
+    letterElem.innerText = letter;
+    letterElem.style.color = color;
+
+    document.getElementById("final-score").innerText = `(${this.score} out of ${this.currentTest.length})`;
+    
+    let msg = "";
+    if (percent === 100) msg = "🌟 Perfect Score! Amazing job!";
+    else if (percent >= 80) msg = "👍 Great work! You are ready.";
+    else if (percent >= 60) msg = "👌 Good effort. Keep practicing!";
+    else msg = "💡 Don't give up! Review the topics and try again.";
+    
+    document.getElementById("final-msg").innerText = msg;
+
+    // Send score to Google Form
+    this.submitToGoogleForm(percent);
+
+    // Confetti ONLY if 70 or higher
+    if(percent >= 70) startConfetti();
+  },
+  
+  submitToGoogleForm: function(percent) {
+    // UPDATED WITH PROVIDED GOOGLE FORM IDs
+    
+    const formURL = "https://docs.google.com/forms/d/e/1FAIpQLSef6ZatMIB3EL5OokRxY9sP93QhbBp8dA1eKWRrjv0uMDKlwA/formResponse";
+    
+    const nameEntry = "entry.1911060849"; 
+    const testFormEntry = "entry.319456253"; 
+    const scoreEntry = "entry.1933615058"; 
+    const percentEntry = "entry.363683288"; 
+
+    const formData = new FormData();
+    formData.append(nameEntry, this.studentName);
+    formData.append(testFormEntry, "Module 11 Form " + this.currentForm);
+    formData.append(scoreEntry, this.score + "/" + this.currentTest.length);
+    formData.append(percentEntry, percent + "%");
+
+    const savingMsg = document.getElementById("saving-msg");
+    savingMsg.innerText = "Sending results to teacher...";
+
+    fetch(formURL, {
+      method: "POST",
+      mode: "no-cors",
+      body: formData
+    }).then(() => {
+      savingMsg.innerText = "Results sent to teacher successfully! ✅";
+    }).catch((error) => {
+      savingMsg.innerText = "Offline mode: Result not sent. Please tell your teacher your score.";
+      savingMsg.style.color = "#dc3545";
+      console.error("Error submitting score", error);
+    });
+  },
+
+  restart: function() {
+    stopConfetti();
+    document.getElementById("end-screen").classList.add("hidden");
+    document.getElementById("start-screen").classList.remove("hidden");
+    document.getElementById("login-container").classList.remove("hidden");
+    document.getElementById("teacher-screen").classList.add("hidden");
+    
+    // Reset inputs
+    document.getElementById("student-name").value = "";
+    document.getElementById("test-code").value = "";
+    document.getElementById("login-error").style.display = "none";
+    document.getElementById("saving-msg").innerText = "";
+    
+    this.checkSavedProgress();
+  },
+
+  speakCurrentQuestion: function() {
+    const qText = this.currentTest[this.currentIndex].q;
+    this.speakText(qText);
+  },
+
+  speakText: function(text) {
+    window.speechSynthesis.cancel(); 
+    const spokenText = convertToSpokenText(text);
+    const u = new SpeechSynthesisUtterance(spokenText);
+    window.speechSynthesis.speak(u);
+  }
+};
+
+/* Initialize Resume Button Check on Load */
+app.init();
+
+/* CONFETTI ENGINE (Vanilla JS) */
+const canvas = document.getElementById("confetti-canvas");
+const ctx = canvas.getContext("2d");
+let particles = [];
+let animationId = null;
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener("resize", resize); resize();
+
+function startConfetti() {
+  particles = [];
+  const colors = ["#8e44ad", "#3498db", "#2ecc71", "#f1c40f", "#e74c3c"];
+  for(let i=0; i<150; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      s: Math.random() * 5 + 3,
+      d: Math.random() * 5 + 2
+    });
+  }
+  animate();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    ctx.fillStyle = p.c;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+    ctx.fill();
+    p.y += p.d;
+    if(p.y > canvas.height) p.y = -10;
+  });
+  animationId = requestAnimationFrame(animate);
+}
+
+function stopConfetti() {
+  if(animationId) cancelAnimationFrame(animationId);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+</script>
+</body>
+</html>
